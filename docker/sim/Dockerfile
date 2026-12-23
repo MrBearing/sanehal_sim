@@ -28,7 +28,10 @@ RUN python3 /tmp/fetch_sources.py /tmp/slam3d_depends.repos src \
        --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
        -DROS_EDITION=ROS2 -DDISTRO_ROS=jazzy \
     && rm -rf build log
-COPY sanehal_vehicle_description src/sanehal_vehicle_description
+COPY vehicle.repos /tmp/sim/vehicle.repos
+COPY docker/sim/fetch_sources.py /tmp/sim/docker/sim/fetch_sources.py
+COPY scripts/sim/fetch_vehicle.sh /tmp/sim/scripts/sim/fetch_vehicle.sh
+RUN /tmp/sim/scripts/sim/fetch_vehicle.sh src
 COPY sanehal_sim src/sanehal_sim
 COPY sanehal_slam3d src/sanehal_slam3d
 RUN source /opt/ros/jazzy/setup.bash && source install/setup.bash \

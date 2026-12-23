@@ -1,0 +1,39 @@
+name: Simulator packages (Jazzy)
+
+on:
+  push:
+    branches: [jazzy]
+  pull_request:
+    branches: [jazzy]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    container: osrf/ros:jazzy-desktop@sha256:e1c05248ece3bc328386d0509a041a97a5de872a5606418118748875c539c66f
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Xacro and fetch the pinned vehicle description
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-xacro
+          scripts/sim/fetch_vehicle.sh "$RUNNER_TEMP/vehicle"
+      - name: Build packages, expand the robot model and run tests
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --base-paths "$GITHUB_WORKSPACE" "$RUNNER_TEMP/vehicle" \
+            --packages-select sanehal_vehicle_description sanehal_sim sanehal_slam3d
+          source install/setup.bash
+          xacro "$(ros2 pkg prefix --share sanehal_sim)/urdf/sanehal_sim.urdf.xacro" > "$RUNNER_TEMP/robot.urdf"
+          grep -q 'gz_ros2_control/GazeboSimSystem' "$RUNNER_TEMP/robot.urdf"
+          colcon test --packages-select sanehal_sim --return-code-on-test-failure
+          colcon test-result --verbose

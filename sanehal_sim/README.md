@@ -146,13 +146,21 @@ TFの配信元は次の通りです。
 ## ホストにJazzy / Harmonicがある場合
 
 Gazeboだけの確認はFAST-LIO依存をビルドせずに行えます。
+実機と別のワークスペースを用意してください。ホストで直接実行する場合はDockerのネットワーク隔離が適用されません。
+同じPCで実機と同じROSドメインを使用しないでください。以下の環境変数は関連する全端末に設定します。
 
 ```bash
 sudo apt-get update
 sudo apt-get install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control \
-  ros-jazzy-ros2-controllers ros-jazzy-xacro
+  ros-jazzy-ros2-controllers ros-jazzy-xacro python3-yaml python3-colcon-common-extensions
 source /opt/ros/jazzy/setup.bash
-# ワークスペースのルートで実行
+export ROS_DOMAIN_ID=101
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+mkdir -p ~/ws_sanehal_sim/src
+cd ~/ws_sanehal_sim
+# 初回のみ。すでに配置済みの場合はcloneと車体取得を省略
+git clone --branch jazzy https://github.com/MrBearing/sanehal_sim.git src/sanehal_sim
+src/sanehal_sim/scripts/sim/fetch_vehicle.sh src
 colcon build --symlink-install --packages-select sanehal_vehicle_description sanehal_sim
 source install/setup.bash
 ros2 launch sanehal_sim sim.launch.py
@@ -161,7 +169,7 @@ ros2 launch sanehal_sim sim.launch.py
 FAST-LIOの依存は[`slam3d_depends.repos`](../slam3d_depends.repos)で固定しています。
 SDK2・Livox driverの準備も必要なため、最初はDockerで一括構築する方法を推奨します。
 具体的なビルド手順は[`docker/sim/Dockerfile`](../docker/sim/Dockerfile)にあります。
-実機用の`build_depends.repos`には実験用依存を追加していません。
+車体モデルは本体の[固定コミット](../vehicle.repos)から取得します。
 
 ## 走行確認の結果
 

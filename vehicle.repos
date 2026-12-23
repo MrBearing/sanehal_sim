@@ -1,0 +1,6 @@
+repositories:
+  sanehal:
+    type: git
+    url: https://github.com/MrBearing/sanehal.git
+    # Only the shared vehicle description is used in this workspace.
+    version: 54d5cfac0dfd9ad9594d189f1f548c8ebd523892

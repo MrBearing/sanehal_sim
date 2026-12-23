@@ -4,7 +4,10 @@ services:
     build:
       context: .
       dockerfile: docker/sim/Dockerfile
+    network_mode: none
     environment:
+      ROS_DOMAIN_ID: "${SIM_ROS_DOMAIN_ID:-101}"
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
       LIBGL_ALWAYS_SOFTWARE: "1"
     shm_size: 1gb
     init: true
