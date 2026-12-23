@@ -1,0 +1,14 @@
+services:
+  sim:
+    environment:
+      DISPLAY: ${DISPLAY:?Set DISPLAY for GUI mode}
+      XAUTHORITY: /tmp/sanehal-sim.xauth
+      QT_X11_NO_MITSHM: "1"
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ${SIM_XAUTHORITY:?Use scripts/sim/run.sh --gui}:/tmp/sanehal-sim.xauth:ro
+    command:
+      - ros2
+      - launch
+      - sanehal_slam3d
+      - sim_fastlio.launch.py

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>sanehal_slam3d</name><version>0.1.0</version>
+  <description>Hardware-free SANEHAL 3D LiDAR SLAM experiments.</description>
+  <maintainer email="takumi1988okamoto@gmail.com">takumi</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <!-- Optional fast_lio runtime is pinned in slam3d_depends.repos and built in docker/sim. -->
+  <exec_depend>sanehal_sim</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

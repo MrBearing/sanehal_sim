@@ -1,0 +1,18 @@
+services:
+  sim:
+    image: sanehal-sim:jazzy
+    build:
+      context: .
+      dockerfile: docker/sim/Dockerfile
+    environment:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    shm_size: 1gb
+    init: true
+    stop_grace_period: 20s
+    command:
+      - ros2
+      - launch
+      - sanehal_slam3d
+      - sim_fastlio.launch.py
+      - rviz:=false
+      - gz_args:=-r -s --headless-rendering

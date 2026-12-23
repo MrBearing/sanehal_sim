@@ -1,0 +1,41 @@
+/**:
+  ros__parameters:
+    use_sim_time: true
+    feature_extract_enable: false
+    point_filter_num: 1
+    max_iteration: 4
+    filter_size_surf: 0.15
+    filter_size_map: 0.15
+    cube_side_length: 100.0
+    runtime_pos_log_enable: false
+    common:
+      lid_topic: /lidar_points
+      imu_topic: /lidar_imu
+      time_sync_en: false
+      time_offset_lidar_to_imu: 0.0
+    preprocess:
+      # Ouster path respects t=0; Velodyne path synthesizes scan times at t=0.
+      lidar_type: 3
+      scan_line: 16
+      scan_rate: 10
+      timestamp_unit: 3
+      blind: 0.3
+    mapping:
+      acc_cov: 0.01
+      gyr_cov: 0.001
+      b_acc_cov: 0.0001
+      b_gyr_cov: 0.0001
+      fov_degree: 360.0
+      det_range: 30.0
+      extrinsic_est_en: false
+      extrinsic_T: [0.0, 0.0, 0.0]
+      extrinsic_R: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    publish:
+      path_en: true
+      map_en: true
+      scan_publish_en: true
+      dense_publish_en: false
+      scan_bodyframe_pub_en: true
+    pcd_save:
+      pcd_save_en: false
+      interval: -1
