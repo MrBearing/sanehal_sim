@@ -26,12 +26,15 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends ros-jazzy-xacro
-          scripts/sim/fetch_vehicle.sh "$RUNNER_TEMP/vehicle"
+          scripts/sim/fetch_vehicle.sh "$RUNNER_TEMP/src/sanehal"
+          # Exercise the same layout as a developer's sibling checkout.
+          scripts/sim/fetch_vehicle.sh "$RUNNER_TEMP/src"
+          test ! -e "$RUNNER_TEMP/src/sanehal_vehicle_description"
       - name: Build packages, expand the robot model and run tests
         run: |
           source /opt/ros/jazzy/setup.bash
-          colcon build --base-paths "$GITHUB_WORKSPACE" "$RUNNER_TEMP/vehicle" \
-            --packages-select sanehal_vehicle_description sanehal_sim sanehal_slam3d
+          colcon build --base-paths "$GITHUB_WORKSPACE" "$RUNNER_TEMP/src" \
+            --packages-up-to sanehal_sim sanehal_slam3d
           source install/setup.bash
           xacro "$(ros2 pkg prefix --share sanehal_sim)/urdf/sanehal_sim.urdf.xacro" > "$RUNNER_TEMP/robot.urdf"
           grep -q 'gz_ros2_control/GazeboSimSystem' "$RUNNER_TEMP/robot.urdf"

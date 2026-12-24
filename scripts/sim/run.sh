@@ -4,6 +4,12 @@ set -euo pipefail
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 compose_args=(-f compose.sim.yaml)
+if [[ -f ../sanehal/sanehal_vehicle_description/package.xml ]]; then
+  echo "Building with ../sanehal/sanehal_vehicle_description"
+  compose_args+=(-f compose.sim.workspace.yaml)
+else
+  echo "Building with the pinned vehicle model from vehicle.repos"
+fi
 case "${1:---headless}" in
   --headless) ;;
   --gui)

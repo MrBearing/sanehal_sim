@@ -9,6 +9,10 @@ if [[ -e "$destination" || -L "$destination" ]]; then
   echo "Refusing to overwrite $destination" >&2
   exit 1
 fi
+if [[ -f "$src/sanehal/sanehal_vehicle_description/package.xml" ]]; then
+  echo "Using the vehicle description already present in $src/sanehal"
+  exit 0
+fi
 tmp="$(mktemp -d)"
 trap 'rm -r -- "$tmp"' EXIT
 python3 "$root/docker/sim/fetch_sources.py" "$root/vehicle.repos" "$tmp"
