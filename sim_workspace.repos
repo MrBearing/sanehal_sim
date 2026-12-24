@@ -1,0 +1,10 @@
+# Development PC only. Import from the workspace root into src/.
+repositories:
+  sanehal:
+    type: git
+    url: https://github.com/MrBearing/sanehal.git
+    version: jazzy
+  sanehal_sim:
+    type: git
+    url: https://github.com/MrBearing/sanehal_sim.git
+    version: jazzy
