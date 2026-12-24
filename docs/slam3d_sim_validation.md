@@ -1,5 +1,7 @@
 # Gazebo / FAST-LIO導入時の確認記録
 
+地図の配信方式を変更した後の数値と再現手順は[フェーズ2](phase2.md)にあります。
+
 日付: 2026-10-18（日本時間）
 
 対象: ROS 2 Jazzy / Gazebo Harmonic、`sanehal_sim`、`sanehal_slam3d`。

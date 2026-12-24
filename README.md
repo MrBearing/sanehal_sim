@@ -41,7 +41,7 @@ docker compose -f compose.sim.yaml exec sim sanehal-sim-entrypoint \
 - [sanehal_slam3d](sanehal_slam3d/) にFAST-LIOの起動設定とRVizの表示設定があります。
 - [compose.sim.workspace.yaml](compose.sim.workspace.yaml) で隣の車体モデルを指定します。固定版を使う場合は `docker compose -f compose.sim.yaml up --build` で起動します。
 - [slam3d_depends.repos](slam3d_depends.repos) にFAST-LIO、Livox ROSドライバー、ikd-Treeのバージョンを記録しています。Livox SDK2は[Dockerfile](docker/sim/Dockerfile)で固定しています。
-- [走行試験の記録](docs/slam3d_sim_validation.md) と[今後の評価項目](https://github.com/MrBearing/sanehal_sim/issues/1)を参照してください。
+- [走行試験の記録](docs/slam3d_sim_validation.md) と[フェーズ2の比較結果と再現手順](docs/phase2.md)を参照してください。
 
 GitHub Actionsではパッケージのビルド、Xacroの展開、単体テストを実行します。GazeboとFAST-LIOの結合試験は上記のDocker手順で実行できます。
 

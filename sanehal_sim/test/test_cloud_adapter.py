@@ -56,3 +56,27 @@ def test_organized_cloud_and_empty_cloud():
 def test_wrong_sensor_geometry_is_rejected():
     with pytest.raises(ValueError, match='16-beam'):
         adapter.convert_cloud(cloud([(1., 0., 1.)]))
+
+
+def test_seeded_range_noise_preserves_ray_and_updates_millimetres():
+    source = cloud([(3., 4., 0.)])
+    noisy = adapter.convert_cloud(source, 0.01, np.random.default_rng(42))
+    radius = 5 + np.random.default_rng(42).normal(0, 0.01)
+    point = point_cloud2.read_points(noisy)[0]
+    assert point['x'] == pytest.approx(0.6 * radius)
+    assert point['y'] == pytest.approx(0.8 * radius)
+    assert point['range'] == round(1000 * radius)
+    assert noisy.header == source.header
+
+
+def test_loss_drops_every_fifth_frame():
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    node = SimpleNamespace(count=0, drop=5, sigma=0.0, rng=None, publisher=Mock())
+    for i in range(10):
+        source = cloud([(1., 0., 0.)])
+        source.header.stamp.sec = i + 1
+        adapter.CloudAdapter.on_cloud(node, source)
+    assert [call.args[0].header.stamp.sec for call in node.publisher.publish.call_args_list] == [
+        1, 2, 3, 4, 6, 7, 8, 9]

@@ -22,7 +22,8 @@ MAX_GAP = 0.5  # Simulation seconds, including up to five LiDAR periods.
 class Measurement:
     """Monitor required inputs over one common simulation-time window."""
 
-    def __init__(self, required):
+    def __init__(self, required, cloud_hz=10.0):
+        self.expected = dict(EXPECTED_HZ, cloud=cloud_hz, lio=cloud_hz)
         self.counts = dict.fromkeys(required, 0)
         self.last = {}
         self.start = None
@@ -61,7 +62,7 @@ class Measurement:
         for key, count in self.counts.items():
             rate = count / elapsed if elapsed > 0 else 0.0
             rates[key] = round(rate, 2)
-            expected = EXPECTED_HZ[key]
+            expected = self.expected[key]
             if not expected * 0.7 < rate < expected * 1.3:
                 self.errors.add(f'{key}: unexpected simulation-time rate {rate:.2f} Hz')
         return rates
@@ -78,12 +79,16 @@ def main():
                         help='Drive only after simulated inputs arrive')
     parser.add_argument('--require-lio', action='store_true')
     parser.add_argument('--timeout', type=float, default=120.0, help='Wall-clock timeout')
+    parser.add_argument('--cloud-hz', type=float, default=10.0,
+                        help='Expected delivered LiDAR and LIO rate, including intentional losses')
     args = parser.parse_args()
+    if not 0 < args.cloud_hz <= 10:
+        parser.error('--cloud-hz must be in (0, 10]')
     rclpy.init()
     node = Node('check_sanehal_sim', parameter_overrides=[
         rclpy.parameter.Parameter('use_sim_time', value=True)])
     required = ['cloud', 'imu', 'truth', 'wheel'] + (['lio'] if args.require_lio else [])
-    measurement = Measurement(required)
+    measurement = Measurement(required, args.cloud_hz)
     latest = {}
     errors = []
 
