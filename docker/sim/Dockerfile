@@ -1,5 +1,6 @@
 ARG ROS_IMAGE=osrf/ros:jazzy-desktop@sha256:e1c05248ece3bc328386d0509a041a97a5de872a5606418118748875c539c66f
-FROM ${ROS_IMAGE}
+ARG VEHICLE_SOURCE=pinned
+FROM ${ROS_IMAGE} AS dependencies
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git build-essential cmake python3-colcon-common-extensions python3-vcstool \
@@ -28,10 +29,17 @@ RUN python3 /tmp/fetch_sources.py /tmp/slam3d_depends.repos src \
        --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
        -DROS_EDITION=ROS2 -DDISTRO_ROS=jazzy \
     && rm -rf build log
+
+FROM dependencies AS pinned
 COPY vehicle.repos /tmp/sim/vehicle.repos
 COPY docker/sim/fetch_sources.py /tmp/sim/docker/sim/fetch_sources.py
 COPY scripts/sim/fetch_vehicle.sh /tmp/sim/scripts/sim/fetch_vehicle.sh
 RUN /tmp/sim/scripts/sim/fetch_vehicle.sh src
+
+FROM dependencies AS workspace
+COPY --from=vehicle_model / src/sanehal_vehicle_description/
+
+FROM ${VEHICLE_SOURCE}
 COPY sanehal_sim src/sanehal_sim
 COPY sanehal_slam3d src/sanehal_slam3d
 RUN source /opt/ros/jazzy/setup.bash && source install/setup.bash \

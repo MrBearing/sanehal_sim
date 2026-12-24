@@ -146,7 +146,7 @@ TFの配信元は次の通りです。
 ## ホストにJazzy / Harmonicがある場合
 
 Gazeboだけの確認はFAST-LIO依存をビルドせずに行えます。
-実機と別のワークスペースを用意してください。ホストで直接実行する場合はDockerのネットワーク隔離が適用されません。
+[開発PCでの配置](../README.md)に従って本体とシミュレーターを並べます。ホストで直接実行する場合はDockerのネットワーク隔離が適用されません。
 同じPCで実機と同じROSドメインを使用しないでください。以下の環境変数は関連する全端末に設定します。
 
 ```bash
@@ -156,12 +156,12 @@ sudo apt-get install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control \
 source /opt/ros/jazzy/setup.bash
 export ROS_DOMAIN_ID=101
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
-mkdir -p ~/ws_sanehal_sim/src
-cd ~/ws_sanehal_sim
-# 初回のみ。すでに配置済みの場合はcloneと車体取得を省略
-git clone --branch jazzy https://github.com/MrBearing/sanehal_sim.git src/sanehal_sim
-src/sanehal_sim/scripts/sim/fetch_vehicle.sh src
-colcon build --symlink-install --packages-select sanehal_vehicle_description sanehal_sim
+cd ~/ws_sanehal
+# 本体がない場合だけ、初回に車体モデルを取得
+if [ ! -f src/sanehal/sanehal_vehicle_description/package.xml ] && [ ! -d src/sanehal_vehicle_description ]; then
+  src/sanehal_sim/scripts/sim/fetch_vehicle.sh src
+fi
+colcon build --symlink-install --packages-up-to sanehal_sim sanehal_slam3d
 source install/setup.bash
 ros2 launch sanehal_sim sim.launch.py
 ```
@@ -169,7 +169,7 @@ ros2 launch sanehal_sim sim.launch.py
 FAST-LIOの依存は[`slam3d_depends.repos`](../slam3d_depends.repos)で固定しています。
 SDK2・Livox driverの準備も必要なため、最初はDockerで一括構築する方法を推奨します。
 具体的なビルド手順は[`docker/sim/Dockerfile`](../docker/sim/Dockerfile)にあります。
-車体モデルは本体の[固定コミット](../vehicle.repos)から取得します。
+本体がある場合はその車体モデルを共有し、単独構成では[固定コミット](../vehicle.repos)を使います。
 
 ## 走行確認の結果
 
