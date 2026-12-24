@@ -25,7 +25,7 @@ jobs:
       - name: Install Xacro and fetch the pinned vehicle description
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ros-jazzy-xacro
+          apt-get install -y --no-install-recommends ros-jazzy-xacro python3-scipy python3-pytest
           scripts/sim/fetch_vehicle.sh "$RUNNER_TEMP/src/sanehal"
           # Exercise the same layout as a developer's sibling checkout.
           scripts/sim/fetch_vehicle.sh "$RUNNER_TEMP/src"
@@ -38,5 +38,10 @@ jobs:
           source install/setup.bash
           xacro "$(ros2 pkg prefix --share sanehal_sim)/urdf/sanehal_sim.urdf.xacro" > "$RUNNER_TEMP/robot.urdf"
           grep -q 'gz_ros2_control/GazeboSimSystem' "$RUNNER_TEMP/robot.urdf"
+          xacro "$(ros2 pkg prefix --share sanehal_sim)/urdf/sanehal_sim.urdf.xacro" \
+            lidar_hz:=5 imu_noise:=true > "$RUNNER_TEMP/noisy.urdf"
+          grep -q '<update_rate>5</update_rate>' "$RUNNER_TEMP/noisy.urdf"
+          grep -q '<stddev>0.002</stddev>' "$RUNNER_TEMP/noisy.urdf"
           colcon test --packages-select sanehal_sim --return-code-on-test-failure
           colcon test-result --verbose
+          python3 -m pytest -q evaluation

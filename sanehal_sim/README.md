@@ -69,8 +69,11 @@ RVizの`Accumulated 3D map`に部屋の壁・箱・柱が蓄積され、`LIO pat
 壁が厚くなる、同じ箱が複数現れる場合は推定が崩れています。CPU描画では動きが遅くても、
 速度・軌跡はシミュレーション時刻で評価します。
 
-`/Laser_map`はFast-LIO移植版の簡易蓄積点群です。長時間動かすとメモリ使用量が増えます。
-PCD保存・ループ閉じ込み・2D占有地図への変換はまだ有効にしていません。
+`/Laser_map` は既定で、毎秒最新の `/cloud_registered` を5 cmボクセルにまとめます。
+各セルの最初の点を保持し、6万セルを超えると長く観測していないセルから削除します。
+XYZのみを配信し、推定器の内部地図には戻しません。起動引数 `voxel_size` と
+`max_voxels` で調整できます。`legacy_map:=true` で従来の上限のない配信に戻ります。
+PCD保存は[評価用の手順](../docs/phase2.md)で行います。
 
 ## センサー・走行の確認
 
@@ -110,7 +113,7 @@ docker compose -f compose.sim.yaml exec sim bash -lc \
 
 | データ | ROSトピック | 内容 |
 | --- | --- | --- |
-| Gazebo生点群 | `/sim/lidar_points` | 16層×600点、360度、上下±15度、0.3–30m、10Hz |
+| Gazebo生点群 | `/sim/lidar_points` | 16層×600点、360度、上下±15度、0.3–30m、既定10Hz、5Hzに変更可 |
 | LIO入力点群 | `/lidar_points` | `hesai_lidar`、Ouster互換フィールド、全点`t=0` |
 | IMU | `/lidar_imu` | `imu_link`、200Hz、加速度m/s²、角速度rad/s、Reliable |
 | 車輪オドメトリ | `/sanehal_base_controller/odom` | 50Hz、車輪フィードバックから計算 |
@@ -178,13 +181,14 @@ SDK2・Livox driverの準備も必要なため、最初はDockerで一括構築�
 理想センサーでの初期確認で、実機精度やループ閉じ込みの評価ではありません。
 詳細と点群地図の図は[検証記録](../docs/slam3d_sim_validation.md)を参照してください。
 
-## 次の評価
+## 条件別の評価
 
-1. 静止時の軌跡安定性、直進、旋回、周回を同じワールドで確認する。
-2. 正解姿勢と取り付け位置を揃え、軌跡誤差と周回後のずれを測る。
-3. 点群5Hz・雑音・欠落・傾斜を追加し、KISS-ICPなどと同じ条件で比較する。
-4. 必要に応じてループ閉じ込み、PCD保存、2D占有地図生成を追加する。
-5. 実機へ戻ったらJT16のIMU・ring・点時刻・外部パラメータを別途検証する。
+[フェーズ2の計測結果と再現手順](../docs/phase2.md)に、5 Hz、雑音、欠落、傾斜路、
+静止試験と地図の負荷比較をまとめました。手動で起動するときは
+`sim_fastlio.launch.py` に `lidar_hz:=5`、`imu_noise:=true`、
+`range_sigma:=0.01`（m）、`drop_every:=5`（5フレームに1回欠落）を個別に渡せます。
+`check_sim.py` には点群の受信期待値を渡します。5 Hzでは `--cloud-hz 5`、
+10 Hzから5回に1回欠落させた場合は `--cloud-hz 8` です。
 
 参考: [Gazebo ROS連携](https://gazebosim.org/docs/harmonic/ros2_integration/)、
 [gz_ros2_control](https://control.ros.org/jazzy/doc/gz_ros2_control/doc/index.html)、

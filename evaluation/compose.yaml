@@ -1,0 +1,3 @@
+services:
+  sim:
+    image: sanehal-sim:phase2

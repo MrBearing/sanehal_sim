@@ -67,3 +67,15 @@ def test_clock_reset_and_gap_even_if_delivery_resumes():
     assert any('sample gap' in error for error in monitor.errors)
     monitor.advance(0.0)
     assert 'Simulation clock moved backwards' in monitor.errors
+
+
+@pytest.mark.parametrize('hz', [5, 8])
+def test_adjusted_rate_applies_to_cloud_and_lio(hz):
+    monitor = module.Measurement(['cloud', 'lio'], cloud_hz=hz)
+    for i in range(hz * 5 + 1):
+        now = 1 + i / hz
+        for key in ('cloud', 'lio'):
+            monitor.record(key, now)
+        monitor.advance(now)
+    assert monitor.rates() == {'cloud': hz, 'lio': hz}
+    assert not monitor.errors

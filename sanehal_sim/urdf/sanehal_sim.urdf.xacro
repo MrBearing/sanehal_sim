@@ -1,5 +1,17 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="sanehal">
+  <xacro:arg name="lidar_hz" default="10"/>
+  <xacro:arg name="imu_noise" default="false"/>
+  <xacro:macro name="noise_axis" params="axis sigma">
+    <xacro:element xacro:name="${axis}">
+      <noise type="gaussian"><mean>0</mean><stddev>${sigma}</stddev></noise>
+    </xacro:element>
+  </xacro:macro>
+  <xacro:macro name="noise_axes" params="sigma">
+    <xacro:noise_axis axis="x" sigma="${sigma}"/>
+    <xacro:noise_axis axis="y" sigma="${sigma}"/>
+    <xacro:noise_axis axis="z" sigma="${sigma}"/>
+  </xacro:macro>
   <xacro:arg name="controllers_file" default="$(find sanehal_sim)/config/controllers.yaml"/>
   <xacro:include filename="$(find sanehal_vehicle_description)/urdf/sanehal.xacro"/>
   <xacro:include filename="$(find sanehal_vehicle_description)/gazebo/sanehal.materials.xacro"/>
@@ -19,7 +31,7 @@
   <gazebo reference="hesai_lidar">
     <sensor name="lidar" type="gpu_lidar">
       <topic>/sim/lidar</topic><gz_frame_id>hesai_lidar</gz_frame_id>
-      <update_rate>10</update_rate><always_on>true</always_on><visualize>false</visualize>
+      <update_rate>$(arg lidar_hz)</update_rate><always_on>true</always_on><visualize>false</visualize>
       <lidar>
         <scan>
           <horizontal><samples>600</samples><resolution>1</resolution><min_angle>-3.14159265359</min_angle><max_angle>3.14159265359</max_angle></horizontal>
@@ -32,6 +44,12 @@
   <gazebo reference="imu_link">
     <sensor name="imu" type="imu">
       <topic>/sim/imu</topic><gz_frame_id>imu_link</gz_frame_id>
+      <xacro:if value="$(arg imu_noise)">
+        <imu>
+          <angular_velocity><xacro:noise_axes sigma="0.002"/></angular_velocity>
+          <linear_acceleration><xacro:noise_axes sigma="0.02"/></linear_acceleration>
+        </imu>
+      </xacro:if>
       <update_rate>200</update_rate><always_on>true</always_on>
     </sensor>
   </gazebo>

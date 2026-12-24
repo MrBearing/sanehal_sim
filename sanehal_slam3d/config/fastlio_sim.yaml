@@ -32,7 +32,7 @@
       extrinsic_R: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
     publish:
       path_en: true
-      map_en: true
+      map_en: false  # voxel_map.py owns /Laser_map unless legacy_map:=true
       scan_publish_en: true
       dense_publish_en: false
       scan_bodyframe_pub_en: true
