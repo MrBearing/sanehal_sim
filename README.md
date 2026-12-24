@@ -9,11 +9,24 @@ SANEHAL-2の車体をGazebo Harmonic上で動かし、仮想16層LiDARとIMUでF
 
 Linuxの開発PCにDocker Engine、BuildKit、`additional_contexts` に対応したDocker Composeを用意します。
 
+[sim_workspace.repos](sim_workspace.repos) を使うと、`vcstool` で本体とシミュレーターの
+`jazzy` ブランチをまとめて取得できます。既存のワークスペースでも同じコマンドを使えます。
+`--skip-existing` は取得済みのリポジトリのブランチや作業ファイルを変更しません。
+
+```bash
+mkdir -p ~/ws_sanehal/src
+cd ~/ws_sanehal
+vcs import --skip-existing src \
+  --input https://raw.githubusercontent.com/MrBearing/sanehal_sim/jazzy/sim_workspace.repos
+cd src/sanehal_sim
+scripts/sim/run.sh --headless
+```
+
+シミュレーターだけをDockerで使う場合は、`vcstool` なしで起動できます。
+
 ```bash
 mkdir -p ~/ws_sanehal/src
 cd ~/ws_sanehal/src
-# すでに配置済みのリポジトリはcloneを省略
-git clone --branch jazzy https://github.com/MrBearing/sanehal.git
 git clone --branch jazzy https://github.com/MrBearing/sanehal_sim.git
 cd sanehal_sim
 scripts/sim/run.sh --headless
